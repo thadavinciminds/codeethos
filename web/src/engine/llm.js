@@ -5,7 +5,7 @@ import { store } from './store.js';
 import { api } from './api.js';
 
 export const BUILTIN_LLM = '/llm/v1';
-export const BUILTIN_MODEL = 'qwen38-27b-abl';
+export const BUILTIN_MODEL = 'qwen4-v100';
 
 export function isBuiltinLLM(url) {
   if (!url) return true;
@@ -120,7 +120,14 @@ export async function streamChat(messages, onToken, signal) {
   const res = await fetch(`${base}/chat/completions`, {
     method: 'POST',
     headers: headers(key),
-    body: JSON.stringify({ model, messages: normalized, stream: true, temperature: 0.4 }),
+    body: JSON.stringify({
+      model,
+      messages: normalized,
+      stream: true,
+      temperature: 0.4,
+      // Built-in tutor: skip the hidden thinking phase so replies start right away.
+      ...(builtin ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+    }),
     signal,
   });
 
